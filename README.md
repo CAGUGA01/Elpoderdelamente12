@@ -1,5 +1,8 @@
 # Malla de puesta a tierra — cálculo según IEEE Std 80-2013
 
+**En línea:** https://caguga01.github.io/Elpoderdelamente12/
+(repositorio: https://github.com/CAGUGA01/Elpoderdelamente12)
+
 Aplicación web autocontenida (un solo archivo `index.html`) para el diseño y la
 verificación de mallas de puesta a tierra de subestaciones según **IEEE Std 80-2013**
 (*IEEE Guide for Safety in AC Substation Grounding*, con la corrigenda Cor 1-2015
