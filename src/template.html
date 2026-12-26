@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cálculo y verificación de mallas de puesta a tierra según IEEE Std 80-2013: tensiones de toque y paso, resistencia de malla, GPR y dimensionamiento del conductor.">
+<title>Malla de puesta a tierra · IEEE Std 80-2013</title>
+<style>/*__STYLES__*/</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="38" height="38" rx="10" fill="#0e2a4f"/>
+          <g stroke="#67e8f9" stroke-width="1.5" opacity=".9" fill="none">
+            <rect x="8.5" y="8.5" width="23" height="23" rx="1.5"/>
+            <path d="M16.2 8.5v23M23.8 8.5v23M8.5 16.2h23M8.5 23.8h23"/>
+          </g>
+          <circle cx="16.2" cy="16.2" r="2.3" fill="#fbbf24"/>
+          <circle cx="23.8" cy="23.8" r="2.3" fill="#fbbf24"/>
+          <circle cx="23.8" cy="16.2" r="2.3" fill="#fbbf24"/>
+          <circle cx="16.2" cy="23.8" r="2.3" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <h1 data-i18n="appTitle">Malla de puesta a tierra</h1>
+        <p data-i18n="appSub">Cálculo y verificación de seguridad — IEEE Std 80-2013</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="std-chip">IEEE Std 80-2013 · Cor 1-2015</span>
+      <select id="presetSelect" aria-label="Ejemplos"></select>
+      <div class="lang-seg" role="group" aria-label="Idioma">
+        <button type="button" id="langEs" class="on">ES</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+      <button type="button" id="btnPrint" class="btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+        <span data-i18n="btnPrint">Imprimir / PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="print-head" id="printHead"></div>
+
+  <div class="layout">
+
+    <!-- ============================ FORMULARIO ============================ -->
+    <aside class="form-panel no-print" id="formPanel" aria-label="Datos de entrada">
+
+      <section class="card">
+        <h2><span data-i18n="gProject">Proyecto</span></h2>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="in-proj" data-i18n="fProjName">Proyecto / Subestación</label>
+            <div class="ctl"><input id="in-proj" type="text" data-key="project" maxlength="90" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-author" data-i18n="fAuthor">Autor</label>
+            <div class="ctl"><input id="in-author" type="text" data-key="author" maxlength="60" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-date" data-i18n="fDateLabel">Fecha</label>
+            <div class="ctl"><input id="in-date" type="date" data-key="date"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="gnum">1</span><span data-i18n="gSoil">Suelo y superficie</span></h2>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="in-rho" data-i18n="fRho">Resistividad del suelo (ρ)</label>
+            <div class="ctl"><input id="in-rho" type="number" step="any" min="0" inputmode="decimal" data-key="rho"><span class="unit">Ω·m</span></div>
+          </div>
+        </div>
+        <label class="check mt8"><input type="checkbox" data-key="hasSurface"><span data-i18n="fHasSurface">Capa superficial de grava o piedra triturada</span></label>
+        <div class="grid2" style="margin-top:8px">
+          <div class="field">
+            <label for="in-rhoS" data-i18n="fRhoS">Resistividad de la capa (ρs)</label>
+            <div class="ctl"><input id="in-rhoS" type="number" step="any" min="0" inputmode="decimal" data-key="rhoS" data-surface><span class="unit">Ω·m</span></div>
+          </div>
+          <div class="field">
+            <label for="in-hs" data-i18n="fHs">Espesor de la capa (hs)</label>
+            <div class="ctl"><input id="in-hs" type="number" step="any" min="0" inputmode="decimal" data-key="hs" data-surface><span class="unit">m</span></div>
+          </div>
+        </div>
+        <details class="hintbox" id="wenBox">
+          <summary data-i18n="wenner">¿Solo tienes lecturas de campo? Calculadora Wenner (IEEE 81)</summary>
+          <div class="wen-grid">
+            <div class="field">
+              <label for="wenA" data-i18n="wennerA">Separación entre electrodos (a)</label>
+              <div class="ctl"><input id="wenA" type="number" step="any" min="0" value="20"><span class="unit">m</span></div>
+            </div>
+            <div class="field">
+              <label for="wenR" data-i18n="wennerR">Resistencia medida (R)</label>
+              <div class="ctl"><input id="wenR" type="number" step="any" min="0" value="6.4"><span class="unit">Ω</span></div>
+            </div>
+          </div>
+          <div class="wen-out">
+            <span id="wenOut"></span>
+            <button type="button" class="btn-mini" id="wenApply" data-i18n="wennerApply">Usar como ρ</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="gnum">2</span><span data-i18n="gFault">Falla a tierra</span></h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="in-If" data-i18n="fIf">Corriente de falla 3I₀ (rms)</label>
+            <div class="ctl"><input id="in-If" type="number" step="any" min="0" inputmode="decimal" data-key="If"><span class="unit">A</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Sf" data-i18n="fSf">División de corriente (Sf)</label>
+            <div class="ctl"><input id="in-Sf" type="number" step="any" min="0" inputmode="decimal" data-key="Sf"><span class="unit">—</span></div>
+          </div>
+          <div class="field">
+            <label for="in-XR" data-i18n="fXR">Relación X/R</label>
+            <div class="ctl"><input id="in-XR" type="number" step="any" min="0" inputmode="decimal" data-key="XR"><span class="unit">—</span></div>
+          </div>
+          <div class="field">
+            <label for="in-f" data-i18n="fFreq">Frecuencia (f)</label>
+            <div class="ctl"><input id="in-f" type="number" step="any" min="0" inputmode="decimal" data-key="f"><span class="unit">Hz</span></div>
+          </div>
+          <div class="field">
+            <label for="in-tf" data-i18n="fTf">Duración de falla (tf)</label>
+            <div class="ctl"><input id="in-tf" type="number" step="any" min="0" inputmode="decimal" data-key="tf"><span class="unit">s</span></div>
+          </div>
+          <div class="field">
+            <label for="in-ts" data-i18n="fTs">Duración de la descarga (ts)</label>
+            <div class="ctl"><input id="in-ts" type="number" step="any" min="0" inputmode="decimal" data-key="ts"><span class="unit">s</span></div>
+          </div>
+          <div class="field">
+            <label for="in-tc" data-i18n="fTc">Duración para el conductor (tc)</label>
+            <div class="ctl"><input id="in-tc" type="number" step="any" min="0" inputmode="decimal" data-key="tc"><span class="unit">s</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Icon" data-i18n="fIcon">Corriente para el conductor (Icon)</label>
+            <div class="ctl"><input id="in-Icon" type="number" step="any" min="0" inputmode="decimal" data-key="Icon" placeholder="= 3I₀"><span class="unit">A</span></div>
+          </div>
+          <div class="field span2">
+            <label data-i18n="fWeight">Peso corporal</label>
+            <div class="seg" role="radiogroup" aria-label="Peso corporal">
+              <label><input type="radio" name="weight" value="50" data-key="weight"><span>50 kg</span></label>
+              <label><input type="radio" name="weight" value="70" data-key="weight"><span>70 kg</span></label>
+            </div>
+          </div>
+        </div>
+        <label class="check mt8"><input type="checkbox" data-key="dfRule30"><span data-i18n="fDfRule">Df = 1 para tf ≥ 30 ciclos (§15.10)</span></label>
+        <div class="hint mt8" data-i18n="hFault">tf: factor de decremento · ts: tensiones tolerables · tc: conductor · Icon: corriente máx. que conduce un conductor; vacío = 3I₀.</div>
+      </section>
+
+      <section class="card">
+        <h2><span class="gnum">3</span><span data-i18n="gGeom">Geometría de la malla</span></h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="in-Lx" data-i18n="fLx">Largo (Lx)</label>
+            <div class="ctl"><input id="in-Lx" type="number" step="any" min="0" inputmode="decimal" data-key="Lx"><span class="unit">m</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Ly" data-i18n="fLy">Ancho (Ly)</label>
+            <div class="ctl"><input id="in-Ly" type="number" step="any" min="0" inputmode="decimal" data-key="Ly"><span class="unit">m</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Nx" data-i18n="fNx">Conductores ∥ a x (Nx)</label>
+            <div class="ctl"><input id="in-Nx" type="number" step="1" min="2" inputmode="numeric" data-key="Nx"><span class="unit">—</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Ny" data-i18n="fNy">Conductores ∥ a y (Ny)</label>
+            <div class="ctl"><input id="in-Ny" type="number" step="1" min="2" inputmode="numeric" data-key="Ny"><span class="unit">—</span></div>
+          </div>
+          <div class="field">
+            <label for="in-h" data-i18n="fH">Profundidad (h)</label>
+            <div class="ctl"><input id="in-h" type="number" step="any" min="0" inputmode="decimal" data-key="h"><span class="unit">m</span></div>
+          </div>
+          <div class="field">
+            <label for="in-d" data-i18n="fD">Diámetro del conductor (d)</label>
+            <div class="ctl"><input id="in-d" type="number" step="any" min="0" inputmode="decimal" data-key="d"><span class="unit">mm</span></div>
+          </div>
+        </div>
+        <div class="geo-line" id="geoLine"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="gnum">4</span><span data-i18n="gRods">Jabalinas verticales</span></h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="in-nRods" data-i18n="fNRods">Número de jabalinas (Nr)</label>
+            <div class="ctl"><input id="in-nRods" type="number" step="1" min="0" inputmode="numeric" data-key="nRods"><span class="unit">—</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Lr" data-i18n="fLr">Longitud de cada jabalina (Lr)</label>
+            <div class="ctl"><input id="in-Lr" type="number" step="any" min="0" inputmode="decimal" data-key="Lr"><span class="unit">m</span></div>
+          </div>
+          <div class="field span2">
+            <label for="in-place" data-i18n="fPlace">Disposición de las jabalinas</label>
+            <div class="ctl">
+              <select id="in-place" data-key="rodPlacement">
+                <option value="perimeter" data-i18n="optPerim">Esquinas y perímetro — Kii = 1, LM Ec. (96)</option>
+                <option value="interior" data-i18n="optInterior">Interiores, sin esquinas ni perímetro — Kii Ec. (87), LM Ec. (95)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="hint mt8" data-i18n="hRods">Con jabalinas en esquinas o perímetro: Kii = 1 y LM por Ec. (96). Pocas jabalinas interiores, ninguna en esquinas ni perímetro: Kii = 1/(2n)^(2/n) y LM = LC + LR.</div>
+      </section>
+
+      <section class="card">
+        <h2><span class="gnum">5</span><span data-i18n="gCond">Conductor — dimensionamiento térmico</span></h2>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="in-mat" data-i18n="fMat">Material (Tabla 1)</label>
+            <div class="ctl"><select id="in-mat" data-key="material"></select></div>
+          </div>
+          <div class="field">
+            <label for="in-Tm" data-i18n="fTm">Temperatura máx. (Tm)</label>
+            <div class="ctl"><input id="in-Tm" type="number" step="any" min="0" inputmode="decimal" data-key="Tm"><span class="unit">°C</span></div>
+          </div>
+          <div class="field">
+            <label for="in-Ta" data-i18n="fTa">Temperatura ambiente (Ta)</label>
+            <div class="ctl"><input id="in-Ta" type="number" step="any" min="0" inputmode="decimal" data-key="Ta"><span class="unit">°C</span></div>
+          </div>
+        </div>
+        <label class="check mt8"><input type="checkbox" data-key="useDfForCond"><span data-i18n="fUseDf">Incluir asimetría: IF = Df·If (§11.3.2.1)</span></label>
+        <div class="hint mt8" data-i18n="hTm">Tm = fusión o límite admisible de la unión. En cobre hard-drawn con exigencia mecánica, §11.3.3 sugiere ≤ 250 °C.</div>
+      </section>
+
+      <div class="form-foot">
+        <button type="button" class="btn-plain" id="btnReset" data-i18n="btnReset">Restablecer valores del ejemplo</button>
+      </div>
+
+    </aside>
+
+    <!-- ============================= RESULTADOS =========================== -->
+    <main class="results-panel">
+
+      <section id="verdict" class="verdict" aria-live="polite"></section>
+
+      <div id="kpis" class="kpi-grid"></div>
+
+      <section class="card">
+        <h2 data-i18n="diagramTitle">Esquema de la malla</h2>
+        <div id="diagram"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="checksTitle">Verificación de criterios</h2>
+        <div id="checks"></div>
+      </section>
+
+      <section class="card" id="adviceCard" style="display:none">
+        <h2 data-i18n="adviceTitle">Asistente de rediseño (Paso 11)</h2>
+        <div class="adv-body" id="adviceBody"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="notesTitle">Notas y advertencias</h2>
+        <div id="notes"></div>
+      </section>
+
+      <section class="card">
+        <details class="fold" id="facDetails">
+          <summary><h2 data-i18n="factorsTitle">Factores y parámetros intermedios</h2></summary>
+          <div id="factors"></div>
+        </details>
+      </section>
+
+      <section class="card">
+        <details class="fold" id="memDetails">
+          <summary><h2 data-i18n="memoryTitle">Memoria de cálculo</h2></summary>
+          <div id="memory"></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p data-i18n="refLine"></p>
+    <p data-i18n="disclaimer"></p>
+  </footer>
+</div>
+
+<noscript><p style="padding:16px;text-align:center">Esta aplicación necesita JavaScript.</p></noscript>
+
+<script>/*__ENGINE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
