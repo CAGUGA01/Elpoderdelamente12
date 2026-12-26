@@ -44,7 +44,7 @@
       </div>
       <button type="button" id="btnPrint" class="btn-ghost">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-        <span data-i18n="btnPrint">Imprimir / PDF</span>
+        <span data-i18n="btnPrint">Generar informe PDF</span>
       </button>
     </div>
   </div>
@@ -66,12 +66,36 @@
             <div class="ctl"><input id="in-proj" type="text" data-key="project" maxlength="90" autocomplete="off"></div>
           </div>
           <div class="field">
-            <label for="in-author" data-i18n="fAuthor">Autor</label>
-            <div class="ctl"><input id="in-author" type="text" data-key="author" maxlength="60" autocomplete="off"></div>
-          </div>
-          <div class="field">
             <label for="in-date" data-i18n="fDateLabel">Fecha</label>
             <div class="ctl"><input id="in-date" type="date" data-key="date"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span data-i18n="gDesigner">Diseñador</span></h2>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="in-designerName" data-i18n="fDesignerName">Nombre completo</label>
+            <div class="ctl"><input id="in-designerName" type="text" data-key="designerName" maxlength="70" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-designerTitle" data-i18n="fDesignerTitle">Título profesional</label>
+            <div class="ctl"><input id="in-designerTitle" type="text" data-key="designerTitle" maxlength="60" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-designerReg" data-i18n="fDesignerReg">Matrícula profesional</label>
+            <div class="ctl"><input id="in-designerReg" type="text" data-key="designerReg" maxlength="40" autocomplete="off"></div>
+          </div>
+          <div class="field span2">
+            <label data-i18n="fSignature">Firma</label>
+            <div class="sig-pad-wrap">
+              <canvas id="sigPad" width="640" height="170" aria-label="Firma"></canvas>
+              <div class="sig-hint" data-i18n="sigHint">Firma aquí (ratón, lápiz o dedo)</div>
+            </div>
+            <div class="sig-tools">
+              <button type="button" class="btn-mini" id="sigClear" data-i18n="sigClear">Borrar firma</button>
+            </div>
           </div>
         </div>
       </section>
@@ -281,6 +305,18 @@
           <summary><h2 data-i18n="memoryTitle">Memoria de cálculo</h2></summary>
           <div id="memory"></div>
         </details>
+      </section>
+
+      <section class="card sign-card" id="signCard">
+        <h2 data-i18n="signTitle">Responsable del informe</h2>
+        <div class="sign-grid">
+          <div class="sign-who" id="signWho"></div>
+          <div class="sign-box">
+            <div class="sign-img" id="signImg"></div>
+            <div class="sign-line"></div>
+            <div class="sign-cap" id="signCap"></div>
+          </div>
+        </div>
       </section>
 
     </main>

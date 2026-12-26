@@ -14,8 +14,17 @@ PAR aprobado en 2025).
 - Abre `index.html` en cualquier navegador moderno (Chrome, Edge, Firefox, Safari).
   No requiere servidor, instalación ni conexión a internet.
 - Los datos introducidos se guardan en el navegador (`localStorage`).
-- **Imprimir / PDF** genera un informe con veredicto, esquema, verificaciones y la
-  memoria de cálculo completa (ver `ejemplo_reporte_B2.pdf`).
+- **Generar informe PDF** abre el diálogo de impresión; elige «Guardar como PDF».
+  El informe (por proyecto) lleva: encabezado con proyecto, diseñador, matrícula,
+  fecha y norma; veredicto; indicadores; esquema; verificaciones; notas; factores;
+  memoria de cálculo completa y, al final, la tarjeta **Responsable del informe**
+  con los datos del diseñador y el espacio de firma (ver `ejemplo_reporte_B2.pdf`).
+  El nombre sugerido del archivo es `Informe malla - <proyecto> (<fecha>)`.
+- **Diseñador y firma** (tarjeta «Diseñador» del formulario): nombre *Carlos Gustavo
+  García Atencia*, título *Ingeniero Electricista* y matrícula profesional
+  *AT205-41637Y* (valores por defecto; editables). La firma se dibuja en el recuadro
+  con el ratón, lápiz o dedo y queda impresa sobre la línea de firma del informe;
+  «Borrar firma» la elimina. Si no se firma, el informe muestra la línea en blanco.
 - Idiomas: español / English (selector ES · EN).
 - Ejemplos precargados: Anexo B.1, B.2 y B.3 de la propia norma, y un caso 60×40 m.
 

@@ -12,8 +12,21 @@
     es: {
       appTitle: "Malla de puesta a tierra",
       appSub: "Cálculo y verificación de seguridad — IEEE Std 80-2013",
-      btnPrint: "Imprimir / PDF",
+      btnPrint: "Generar informe PDF",
+      printTip: "Abre el diálogo de impresión: elige «Guardar como PDF» como destino",
       btnReset: "Restablecer valores del ejemplo",
+      gDesigner: "Diseñador",
+      fDesignerName: "Nombre completo",
+      fDesignerTitle: "Título profesional",
+      fDesignerReg: "Matrícula profesional",
+      fSignature: "Firma",
+      sigHint: "Firma aquí (ratón, lápiz o dedo)",
+      sigClear: "Borrar firma",
+      signTitle: "Responsable del informe",
+      signRole: "Diseñado por",
+      signRegLabel: "Matrícula Profesional:",
+      signCap: "Firma del diseñador",
+      signDate: "Fecha: {d}",
       gProject: "Proyecto",
       fProjName: "Proyecto / Subestación",
       fAuthor: "Autor",
@@ -229,8 +242,21 @@
     en: {
       appTitle: "Grounding grid design",
       appSub: "Safety calculation & verification — IEEE Std 80-2013",
-      btnPrint: "Print / PDF",
+      btnPrint: "Generate PDF report",
+      printTip: "Opens the print dialog — choose “Save as PDF” as the destination",
       btnReset: "Reset to example values",
+      gDesigner: "Designer",
+      fDesignerName: "Full name",
+      fDesignerTitle: "Professional title",
+      fDesignerReg: "Professional license",
+      fSignature: "Signature",
+      sigHint: "Sign here (mouse, pen or finger)",
+      sigClear: "Clear signature",
+      signTitle: "Report responsible",
+      signRole: "Designed by",
+      signRegLabel: "Professional license:",
+      signCap: "Designer's signature",
+      signDate: "Date: {d}",
       gProject: "Project",
       fProjName: "Project / Substation",
       fAuthor: "Author",
@@ -465,7 +491,8 @@
 
   /* ============================== estado ================================= */
   const DEFAULTS = {
-    project: "", author: "", date: isoToday(),
+    project: "", date: isoToday(),
+    designerName: "Carlos Gustavo García Atencia", designerTitle: "Ingeniero Electricista", designerReg: "AT205-41637Y", signature: "",
     rho: 400, hasSurface: true, rhoS: 2500, hs: 0.102,
     If: 3180, Sf: 0.6, XR: 3.33, f: 60, tf: 0.5, ts: 0.5, tc: 0.5, Icon: 6814, weight: 70, dfRule30: true,
     Lx: 70, Ly: 70, Nx: 11, Ny: 11, h: 0.5, d: 10,
@@ -486,6 +513,9 @@
   let R = null;
   let lastAlts = [];
   let updateWenner = function () {};
+  let sigLoad = null;
+  let sigLoaded = "";
+  let titleBeforePrint = null;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, lang: lang, currentPreset: currentPreset, state: state })); } catch (e) {} }
@@ -505,10 +535,15 @@
   function applyI18n() {
     document.documentElement.lang = lang;
     document.title = t("appTitle") + " · IEEE Std 80-2013";
-    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (k === "refLine" || k === "disclaimer") el.innerHTML = t(k);
+      else el.textContent = t(k);
+    });
     buildMaterialOptions();
     buildPresetOptions();
     updateLangButtons();
+    const bp = $("#btnPrint"); if (bp) bp.title = t("printTip");
     updateWenner();
     syncForm();
   }
@@ -542,6 +577,8 @@
     const tmEl = $("#in-Tm"); if (tmEl) tmEl.placeholder = t("phAutoTm", { v: mat.Tm });
     $$("[data-surface]").forEach(el => { el.disabled = !state.hasSurface; });
     const placeEl = $('[data-key="rodPlacement"]'); if (placeEl) placeEl.disabled = !(num(state.nRods) > 0);
+    const sig = state.signature || "";
+    if (sig !== sigLoaded && sigLoad) { sigLoaded = sig; sigLoad(); }
     updatePresetSelect();
   }
   function readControl(el) {
@@ -580,6 +617,7 @@
     renderNotes();
     renderFactors();
     renderMemory();
+    renderSignCard();
     renderPrintHead();
   }
 
@@ -1014,15 +1052,95 @@
   function renderPrintHead() {
     const ph = $("#printHead");
     const proj = (state.project || "").trim() || t("phNoProject");
-    const author = (state.author || "").trim() || "—";
+    const des = (state.designerName || "").trim() || "—";
+    const dti = (state.designerTitle || "").trim();
+    const dreg = (state.designerReg || "").trim();
     ph.innerHTML = `<div class="ph-title">${t("appTitle")}</div>
       <div class="ph-sub">${t("appSub")}</div>
       <div class="ph-meta">
         <span><b>${t("fProjName")}:</b> ${esc(proj)}</span>
-        <span><b>${t("fAuthor")}:</b> ${esc(author)}</span>
+        <span><b>${t("gDesigner")}:</b> ${esc(des)}${dti ? " · " + esc(dti) : ""}</span>
+        ${dreg ? `<span><b>${t("fDesignerReg")}:</b> ${esc(dreg)}</span>` : ""}
         <span><b>${t("fDateLabel")}:</b> ${esc(fmtDate(state.date))}</span>
         <span><b>IEEE Std 80-2013</b></span>
       </div>`;
+  }
+
+  /* --------------------- responsable del informe / firma ------------------ */
+  function renderSignCard() {
+    const who = $("#signWho"), img = $("#signImg"), cap = $("#signCap");
+    if (!who) return;
+    const name = (state.designerName || "").trim();
+    const title = (state.designerTitle || "").trim();
+    const reg = (state.designerReg || "").trim();
+    who.innerHTML = `<div class="sw-role">${t("signRole")}</div>
+      <div class="sw-name">${esc(name || "—")}</div>
+      ${title ? `<div class="sw-title">${esc(title)}</div>` : ""}
+      ${reg ? `<div class="sw-reg"><b>${t("signRegLabel")}</b> ${esc(reg)}</div>` : ""}
+      <div class="sw-date">${t("signDate", { d: fmtDate(state.date) })}</div>`;
+    img.innerHTML = state.signature ? `<img src="${state.signature}" alt="${esc(t("fSignature"))}">` : "";
+    cap.textContent = t("signCap");
+  }
+
+  function initSignature() {
+    const cv = $("#sigPad");
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const wrapDot = () => cv.classList.toggle("has", !!state.signature);
+    let drawing = false, moved = false;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
+    const clear = () => ctx.clearRect(0, 0, cv.width, cv.height);
+    sigLoad = function () {
+      clear();
+      cv.classList.toggle("has", !!state.signature);
+      if (!state.signature) return;
+      const im = new Image();
+      im.onload = () => { ctx.drawImage(im, 0, 0, cv.width, cv.height); };
+      im.src = state.signature;
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      drawing = true; moved = false;
+      const p = pos(e);
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b2545"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.01, p.y + 0.01); ctx.stroke();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = pos(e);
+      ctx.lineTo(p.x, p.y); ctx.stroke();
+      moved = true;
+    });
+    const end = () => {
+      if (!drawing) return;
+      drawing = false;
+      if (moved) {
+        state.signature = cv.toDataURL("image/png");
+        sigLoaded = state.signature;
+        cv.classList.add("has");
+        save(); render();
+      }
+    };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    $("#sigClear").addEventListener("click", () => {
+      state.signature = ""; sigLoaded = "";
+      clear(); cv.classList.remove("has");
+      save(); render();
+    });
+    sigLoaded = state.signature || "";
+    sigLoad();
+    wrapDot();
+  }
+
+  /* --------------------------- nombre del archivo ------------------------- */
+  function reportFileName() {
+    const proj = (state.project || "").trim();
+    const base = "Informe malla " + (proj ? "- " + proj : "- IEEE 80");
+    const safe = base.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.test(String(state.date || "")) ? state.date : isoToday();
+    return safe + " (" + d + ")";
   }
 
   /* ------------------------------- wenner -------------------------------- */
@@ -1053,6 +1171,7 @@
     bindInputs();
     initWenner();
     updateWenner();
+    initSignature();
 
     $("#langEs").addEventListener("click", () => { if (lang !== "es") { lang = "es"; applyI18n(); save(); render(); } });
     $("#langEn").addEventListener("click", () => { if (lang !== "en") { lang = "en"; applyI18n(); save(); render(); } });
@@ -1068,9 +1187,9 @@
     });
 
     $("#btnReset").addEventListener("click", () => {
-      const keep = { project: state.project, author: state.author, date: state.date };
+      const keep = { project: state.project, date: state.date, designerName: state.designerName, designerTitle: state.designerTitle, designerReg: state.designerReg, signature: state.signature };
       state = clone(DEFAULTS);
-      state.project = keep.project; state.author = keep.author; state.date = keep.date || isoToday();
+      Object.keys(keep).forEach(k => { state[k] = keep[k]; if (k === "date") state[k] = keep[k] || isoToday(); });
       currentPreset = "B2";
       syncForm(); save(); render();
     });
@@ -1080,6 +1199,11 @@
       const f = $("#facDetails"), m = $("#memDetails");
       if (f) f.open = true;
       if (m) m.open = true;
+      titleBeforePrint = document.title;
+      document.title = reportFileName();
+    });
+    window.addEventListener("afterprint", () => {
+      if (titleBeforePrint !== null) { document.title = titleBeforePrint; titleBeforePrint = null; }
     });
 
     render();

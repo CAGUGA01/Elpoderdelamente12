@@ -270,6 +270,26 @@ details.fold[open] > summary { margin-bottom: 11px; }
 .mc-res.ok { color: var(--ok); }
 .mc-res.bad { color: var(--bad); }
 
+/* ----------------------------------------------------- firma y responsable */
+.sig-pad-wrap { position: relative; border: 1.5px dashed #b6c3d4; border-radius: 10px; background: #fff; overflow: hidden; }
+.sig-pad-wrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 170; cursor: crosshair; touch-action: none; }
+.sig-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa9bb; font-size: 12px; pointer-events: none; }
+#sigPad.has + .sig-hint { display: none; }
+.sig-tools { display: flex; justify-content: flex-end; margin-top: 2px; }
+
+.sign-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: end; }
+.sw-role { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 750; }
+.sw-name { font-size: 16px; font-weight: 800; color: var(--brand); margin-top: 3px; line-height: 1.25; }
+.sw-title { font-size: 13px; color: #334155; margin-top: 2px; }
+.sw-reg { font-size: 13px; color: #334155; margin-top: 6px; }
+.sw-reg b { color: var(--brand); font-weight: 700; }
+.sw-date { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.sign-box { display: flex; flex-direction: column; justify-content: flex-end; min-height: 118px; }
+.sign-img { height: 82px; display: flex; align-items: flex-end; justify-content: center; }
+.sign-img img { max-height: 82px; max-width: 100%; object-fit: contain; }
+.sign-line { border-bottom: 1.4px solid var(--brand); margin-top: 4px; }
+.sign-cap { text-align: center; font-size: 11px; color: var(--muted); margin-top: 5px; }
+
 /* ------------------------------------------------------------------ footer */
 .foot { margin-top: 26px; padding: 14px 4px 0; border-top: 1px solid #d7dfe9; color: var(--muted); font-size: 11.5px; line-height: 1.55; display: grid; gap: 5px; }
 .foot b { color: #334155; }
@@ -297,6 +317,7 @@ details.fold[open] > summary { margin-bottom: 11px; }
   .v-title { font-size: 17px; }
   #presetSelect { max-width: 190px; }
   .kv { column-gap: 0; }
+  .sign-grid { grid-template-columns: 1fr; gap: 14px; }
 }
 
 /* ------------------------------------------------------------------- print */
@@ -318,6 +339,12 @@ details.fold[open] > summary { margin-bottom: 11px; }
   #diagram svg { max-height: 88mm; }
   .mc-eq, .mc-sub { white-space: normal; }
   details.fold > summary::after { display: none; }
+  .sign-card { break-inside: avoid; }
+  .sign-grid { gap: 16px; }
+  .sw-name { font-size: 12pt; }
+  .sign-box { min-height: 30mm; }
+  .sign-img { height: 22mm; }
+  .sign-img img { max-height: 22mm; }
 }
 </style>
 </head>
@@ -358,7 +385,7 @@ details.fold[open] > summary { margin-bottom: 11px; }
       </div>
       <button type="button" id="btnPrint" class="btn-ghost">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-        <span data-i18n="btnPrint">Imprimir / PDF</span>
+        <span data-i18n="btnPrint">Generar informe PDF</span>
       </button>
     </div>
   </div>
@@ -380,12 +407,36 @@ details.fold[open] > summary { margin-bottom: 11px; }
             <div class="ctl"><input id="in-proj" type="text" data-key="project" maxlength="90" autocomplete="off"></div>
           </div>
           <div class="field">
-            <label for="in-author" data-i18n="fAuthor">Autor</label>
-            <div class="ctl"><input id="in-author" type="text" data-key="author" maxlength="60" autocomplete="off"></div>
-          </div>
-          <div class="field">
             <label for="in-date" data-i18n="fDateLabel">Fecha</label>
             <div class="ctl"><input id="in-date" type="date" data-key="date"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span data-i18n="gDesigner">Diseñador</span></h2>
+        <div class="grid2">
+          <div class="field span2">
+            <label for="in-designerName" data-i18n="fDesignerName">Nombre completo</label>
+            <div class="ctl"><input id="in-designerName" type="text" data-key="designerName" maxlength="70" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-designerTitle" data-i18n="fDesignerTitle">Título profesional</label>
+            <div class="ctl"><input id="in-designerTitle" type="text" data-key="designerTitle" maxlength="60" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label for="in-designerReg" data-i18n="fDesignerReg">Matrícula profesional</label>
+            <div class="ctl"><input id="in-designerReg" type="text" data-key="designerReg" maxlength="40" autocomplete="off"></div>
+          </div>
+          <div class="field span2">
+            <label data-i18n="fSignature">Firma</label>
+            <div class="sig-pad-wrap">
+              <canvas id="sigPad" width="640" height="170" aria-label="Firma"></canvas>
+              <div class="sig-hint" data-i18n="sigHint">Firma aquí (ratón, lápiz o dedo)</div>
+            </div>
+            <div class="sig-tools">
+              <button type="button" class="btn-mini" id="sigClear" data-i18n="sigClear">Borrar firma</button>
+            </div>
           </div>
         </div>
       </section>
@@ -595,6 +646,18 @@ details.fold[open] > summary { margin-bottom: 11px; }
           <summary><h2 data-i18n="memoryTitle">Memoria de cálculo</h2></summary>
           <div id="memory"></div>
         </details>
+      </section>
+
+      <section class="card sign-card" id="signCard">
+        <h2 data-i18n="signTitle">Responsable del informe</h2>
+        <div class="sign-grid">
+          <div class="sign-who" id="signWho"></div>
+          <div class="sign-box">
+            <div class="sign-img" id="signImg"></div>
+            <div class="sign-line"></div>
+            <div class="sign-cap" id="signCap"></div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -915,8 +978,21 @@ const IEEE80 = (function () {
     es: {
       appTitle: "Malla de puesta a tierra",
       appSub: "Cálculo y verificación de seguridad — IEEE Std 80-2013",
-      btnPrint: "Imprimir / PDF",
+      btnPrint: "Generar informe PDF",
+      printTip: "Abre el diálogo de impresión: elige «Guardar como PDF» como destino",
       btnReset: "Restablecer valores del ejemplo",
+      gDesigner: "Diseñador",
+      fDesignerName: "Nombre completo",
+      fDesignerTitle: "Título profesional",
+      fDesignerReg: "Matrícula profesional",
+      fSignature: "Firma",
+      sigHint: "Firma aquí (ratón, lápiz o dedo)",
+      sigClear: "Borrar firma",
+      signTitle: "Responsable del informe",
+      signRole: "Diseñado por",
+      signRegLabel: "Matrícula Profesional:",
+      signCap: "Firma del diseñador",
+      signDate: "Fecha: {d}",
       gProject: "Proyecto",
       fProjName: "Proyecto / Subestación",
       fAuthor: "Autor",
@@ -1132,8 +1208,21 @@ const IEEE80 = (function () {
     en: {
       appTitle: "Grounding grid design",
       appSub: "Safety calculation & verification — IEEE Std 80-2013",
-      btnPrint: "Print / PDF",
+      btnPrint: "Generate PDF report",
+      printTip: "Opens the print dialog — choose “Save as PDF” as the destination",
       btnReset: "Reset to example values",
+      gDesigner: "Designer",
+      fDesignerName: "Full name",
+      fDesignerTitle: "Professional title",
+      fDesignerReg: "Professional license",
+      fSignature: "Signature",
+      sigHint: "Sign here (mouse, pen or finger)",
+      sigClear: "Clear signature",
+      signTitle: "Report responsible",
+      signRole: "Designed by",
+      signRegLabel: "Professional license:",
+      signCap: "Designer's signature",
+      signDate: "Date: {d}",
       gProject: "Project",
       fProjName: "Project / Substation",
       fAuthor: "Author",
@@ -1368,7 +1457,8 @@ const IEEE80 = (function () {
 
   /* ============================== estado ================================= */
   const DEFAULTS = {
-    project: "", author: "", date: isoToday(),
+    project: "", date: isoToday(),
+    designerName: "Carlos Gustavo García Atencia", designerTitle: "Ingeniero Electricista", designerReg: "AT205-41637Y", signature: "",
     rho: 400, hasSurface: true, rhoS: 2500, hs: 0.102,
     If: 3180, Sf: 0.6, XR: 3.33, f: 60, tf: 0.5, ts: 0.5, tc: 0.5, Icon: 6814, weight: 70, dfRule30: true,
     Lx: 70, Ly: 70, Nx: 11, Ny: 11, h: 0.5, d: 10,
@@ -1389,6 +1479,9 @@ const IEEE80 = (function () {
   let R = null;
   let lastAlts = [];
   let updateWenner = function () {};
+  let sigLoad = null;
+  let sigLoaded = "";
+  let titleBeforePrint = null;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, lang: lang, currentPreset: currentPreset, state: state })); } catch (e) {} }
@@ -1408,10 +1501,15 @@ const IEEE80 = (function () {
   function applyI18n() {
     document.documentElement.lang = lang;
     document.title = t("appTitle") + " · IEEE Std 80-2013";
-    $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (k === "refLine" || k === "disclaimer") el.innerHTML = t(k);
+      else el.textContent = t(k);
+    });
     buildMaterialOptions();
     buildPresetOptions();
     updateLangButtons();
+    const bp = $("#btnPrint"); if (bp) bp.title = t("printTip");
     updateWenner();
     syncForm();
   }
@@ -1445,6 +1543,8 @@ const IEEE80 = (function () {
     const tmEl = $("#in-Tm"); if (tmEl) tmEl.placeholder = t("phAutoTm", { v: mat.Tm });
     $$("[data-surface]").forEach(el => { el.disabled = !state.hasSurface; });
     const placeEl = $('[data-key="rodPlacement"]'); if (placeEl) placeEl.disabled = !(num(state.nRods) > 0);
+    const sig = state.signature || "";
+    if (sig !== sigLoaded && sigLoad) { sigLoaded = sig; sigLoad(); }
     updatePresetSelect();
   }
   function readControl(el) {
@@ -1483,6 +1583,7 @@ const IEEE80 = (function () {
     renderNotes();
     renderFactors();
     renderMemory();
+    renderSignCard();
     renderPrintHead();
   }
 
@@ -1917,15 +2018,95 @@ const IEEE80 = (function () {
   function renderPrintHead() {
     const ph = $("#printHead");
     const proj = (state.project || "").trim() || t("phNoProject");
-    const author = (state.author || "").trim() || "—";
+    const des = (state.designerName || "").trim() || "—";
+    const dti = (state.designerTitle || "").trim();
+    const dreg = (state.designerReg || "").trim();
     ph.innerHTML = `<div class="ph-title">${t("appTitle")}</div>
       <div class="ph-sub">${t("appSub")}</div>
       <div class="ph-meta">
         <span><b>${t("fProjName")}:</b> ${esc(proj)}</span>
-        <span><b>${t("fAuthor")}:</b> ${esc(author)}</span>
+        <span><b>${t("gDesigner")}:</b> ${esc(des)}${dti ? " · " + esc(dti) : ""}</span>
+        ${dreg ? `<span><b>${t("fDesignerReg")}:</b> ${esc(dreg)}</span>` : ""}
         <span><b>${t("fDateLabel")}:</b> ${esc(fmtDate(state.date))}</span>
         <span><b>IEEE Std 80-2013</b></span>
       </div>`;
+  }
+
+  /* --------------------- responsable del informe / firma ------------------ */
+  function renderSignCard() {
+    const who = $("#signWho"), img = $("#signImg"), cap = $("#signCap");
+    if (!who) return;
+    const name = (state.designerName || "").trim();
+    const title = (state.designerTitle || "").trim();
+    const reg = (state.designerReg || "").trim();
+    who.innerHTML = `<div class="sw-role">${t("signRole")}</div>
+      <div class="sw-name">${esc(name || "—")}</div>
+      ${title ? `<div class="sw-title">${esc(title)}</div>` : ""}
+      ${reg ? `<div class="sw-reg"><b>${t("signRegLabel")}</b> ${esc(reg)}</div>` : ""}
+      <div class="sw-date">${t("signDate", { d: fmtDate(state.date) })}</div>`;
+    img.innerHTML = state.signature ? `<img src="${state.signature}" alt="${esc(t("fSignature"))}">` : "";
+    cap.textContent = t("signCap");
+  }
+
+  function initSignature() {
+    const cv = $("#sigPad");
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const wrapDot = () => cv.classList.toggle("has", !!state.signature);
+    let drawing = false, moved = false;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
+    const clear = () => ctx.clearRect(0, 0, cv.width, cv.height);
+    sigLoad = function () {
+      clear();
+      cv.classList.toggle("has", !!state.signature);
+      if (!state.signature) return;
+      const im = new Image();
+      im.onload = () => { ctx.drawImage(im, 0, 0, cv.width, cv.height); };
+      im.src = state.signature;
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      drawing = true; moved = false;
+      const p = pos(e);
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0b2545"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + 0.01, p.y + 0.01); ctx.stroke();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = pos(e);
+      ctx.lineTo(p.x, p.y); ctx.stroke();
+      moved = true;
+    });
+    const end = () => {
+      if (!drawing) return;
+      drawing = false;
+      if (moved) {
+        state.signature = cv.toDataURL("image/png");
+        sigLoaded = state.signature;
+        cv.classList.add("has");
+        save(); render();
+      }
+    };
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    $("#sigClear").addEventListener("click", () => {
+      state.signature = ""; sigLoaded = "";
+      clear(); cv.classList.remove("has");
+      save(); render();
+    });
+    sigLoaded = state.signature || "";
+    sigLoad();
+    wrapDot();
+  }
+
+  /* --------------------------- nombre del archivo ------------------------- */
+  function reportFileName() {
+    const proj = (state.project || "").trim();
+    const base = "Informe malla " + (proj ? "- " + proj : "- IEEE 80");
+    const safe = base.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.test(String(state.date || "")) ? state.date : isoToday();
+    return safe + " (" + d + ")";
   }
 
   /* ------------------------------- wenner -------------------------------- */
@@ -1956,6 +2137,7 @@ const IEEE80 = (function () {
     bindInputs();
     initWenner();
     updateWenner();
+    initSignature();
 
     $("#langEs").addEventListener("click", () => { if (lang !== "es") { lang = "es"; applyI18n(); save(); render(); } });
     $("#langEn").addEventListener("click", () => { if (lang !== "en") { lang = "en"; applyI18n(); save(); render(); } });
@@ -1971,9 +2153,9 @@ const IEEE80 = (function () {
     });
 
     $("#btnReset").addEventListener("click", () => {
-      const keep = { project: state.project, author: state.author, date: state.date };
+      const keep = { project: state.project, date: state.date, designerName: state.designerName, designerTitle: state.designerTitle, designerReg: state.designerReg, signature: state.signature };
       state = clone(DEFAULTS);
-      state.project = keep.project; state.author = keep.author; state.date = keep.date || isoToday();
+      Object.keys(keep).forEach(k => { state[k] = keep[k]; if (k === "date") state[k] = keep[k] || isoToday(); });
       currentPreset = "B2";
       syncForm(); save(); render();
     });
@@ -1983,6 +2165,11 @@ const IEEE80 = (function () {
       const f = $("#facDetails"), m = $("#memDetails");
       if (f) f.open = true;
       if (m) m.open = true;
+      titleBeforePrint = document.title;
+      document.title = reportFileName();
+    });
+    window.addEventListener("afterprint", () => {
+      if (titleBeforePrint !== null) { document.title = titleBeforePrint; titleBeforePrint = null; }
     });
 
     render();
