@@ -89,13 +89,17 @@
           </div>
           <div class="field span2">
             <label data-i18n="fSignature">Firma</label>
-            <div class="sig-pad-wrap">
+            <div class="sig-pad-wrap" id="sigWrap" tabindex="0">
               <canvas id="sigPad" width="640" height="170" aria-label="Firma"></canvas>
-              <div class="sig-hint" data-i18n="sigHint">Firma aquí (ratón, lápiz o dedo)</div>
+              <div class="sig-hint" data-i18n="sigHint">Firma aquí o carga una imagen de firma</div>
             </div>
             <div class="sig-tools">
+              <button type="button" class="btn-mini" id="sigFileBtn" data-i18n="sigFile">Cargar archivo…</button>
+              <input type="file" id="sigFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
               <button type="button" class="btn-mini" id="sigClear" data-i18n="sigClear">Borrar firma</button>
             </div>
+            <div class="sig-msg" id="sigMsg" aria-live="polite"></div>
+            <div class="hint" data-i18n="sigFileHint">También puedes pegar (Ctrl+V) una imagen copiada o un archivo de firma, o arrastrarlo al recuadro.</div>
           </div>
         </div>
       </section>

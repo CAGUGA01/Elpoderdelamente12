@@ -22,8 +22,13 @@ PAR aprobado en 2025).
   El nombre sugerido del archivo es `Informe malla - <proyecto> (<fecha>)`.
 - **Diseñador y firma** (tarjeta «Diseñador» del formulario): nombre *Carlos Gustavo
   García Atencia*, título *Ingeniero Electricista* y matrícula profesional
-  *AT205-41637* (valores por defecto; editables). La firma se dibuja en el recuadro
-  con el ratón, lápiz o dedo y queda impresa sobre la línea de firma del informe;
+  *AT205-41637* (valores por defecto; editables). La firma se puede poner de tres
+  formas y queda impresa sobre la línea de firma del informe:
+  1. **Dibujarla** en el recuadro con el ratón, lápiz o dedo;
+  2. **Cargar un archivo** de imagen (PNG, JPG, WebP, GIF o BMP) con «Cargar archivo…»
+     —la imagen se recorta (márgenes blancos) y se escala sola al recuadro;
+  3. **Pegar (Ctrl+V)** una imagen copiada o un archivo de firma copiado del
+     explorador, o **arrastrarlo** al recuadro.
   «Borrar firma» la elimina. Si no se firma, el informe muestra la línea en blanco.
 - Idiomas: español / English (selector ES · EN).
 - Ejemplos precargados: Anexo B.1, B.2 y B.3 de la propia norma, y un caso 60×40 m.

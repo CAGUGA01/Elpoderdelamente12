@@ -20,7 +20,10 @@
       fDesignerTitle: "Título profesional",
       fDesignerReg: "Matrícula profesional",
       fSignature: "Firma",
-      sigHint: "Firma aquí (ratón, lápiz o dedo)",
+      sigHint: "Firma aquí (ratón, lápiz o dedo) o carga una imagen de firma",
+      sigFile: "Cargar archivo…",
+      sigFileHint: "También puedes pegar (Ctrl+V) una imagen copiada o un archivo de firma, o arrastrarlo al recuadro.",
+      sigFileErr: "No se pudo leer el archivo como imagen.",
       sigClear: "Borrar firma",
       signTitle: "Responsable del informe",
       signRole: "Diseñado por",
@@ -250,7 +253,10 @@
       fDesignerTitle: "Professional title",
       fDesignerReg: "Professional license",
       fSignature: "Signature",
-      sigHint: "Sign here (mouse, pen or finger)",
+      sigHint: "Sign here (mouse, pen or finger) or load a signature image",
+      sigFile: "Load file…",
+      sigFileHint: "You can also paste (Ctrl+V) a copied image or signature file, or drag it onto the box.",
+      sigFileErr: "The file could not be read as an image.",
       sigClear: "Clear signature",
       signTitle: "Report responsible",
       signRole: "Designed by",
@@ -1088,18 +1094,126 @@
     const cv = $("#sigPad");
     if (!cv || !cv.getContext) return;
     const ctx = cv.getContext("2d");
-    const wrapDot = () => cv.classList.toggle("has", !!state.signature);
-    let drawing = false, moved = false;
+    const wrap = $("#sigWrap"), fileInput = $("#sigFile"), fileBtn = $("#sigFileBtn"), msg = $("#sigMsg");
+    let drawing = false, moved = false, msgTimer = null;
     const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) }; };
     const clear = () => ctx.clearRect(0, 0, cv.width, cv.height);
+    const showMsg = (txt) => {
+      if (!msg) return;
+      msg.textContent = txt || "";
+      if (msgTimer) clearTimeout(msgTimer);
+      if (txt) msgTimer = setTimeout(() => { msg.textContent = ""; }, 6000);
+    };
+    const setSignature = (dataUrl) => {
+      state.signature = dataUrl || "";
+      sigLoaded = state.signature;
+      sigLoad();
+      save();
+      render();
+    };
     sigLoad = function () {
       clear();
       cv.classList.toggle("has", !!state.signature);
       if (!state.signature) return;
       const im = new Image();
-      im.onload = () => { ctx.drawImage(im, 0, 0, cv.width, cv.height); };
+      im.onload = () => { clear(); ctx.drawImage(im, 0, 0, cv.width, cv.height); };
       im.src = state.signature;
     };
+
+    /* --- firma desde un archivo de imagen: botón, pegar (Ctrl+V) o arrastrar --- */
+    function imageToSignature(src) {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const W0 = im.naturalWidth || im.width, H0 = im.naturalHeight || im.height;
+          const sc = Math.min(1, 1200 / Math.max(W0, H0));
+          const tw = Math.max(1, Math.round(W0 * sc)), th = Math.max(1, Math.round(H0 * sc));
+          const tmp = document.createElement("canvas");
+          tmp.width = tw; tmp.height = th;
+          const tc = tmp.getContext("2d");
+          tc.drawImage(im, 0, 0, tw, th);
+          /* recorte automático de márgenes casi blancos */
+          let x0 = 0, y0 = 0, x1 = tw, y1 = th;
+          try {
+            const d = tc.getImageData(0, 0, tw, th).data;
+            let minX = tw, minY = th, maxX = -1, maxY = -1;
+            for (let y = 0; y < th; y++) {
+              for (let x = 0; x < tw; x++) {
+                const i = (y * tw + x) * 4;
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                if (d[i + 3] > 40 && lum < 225) {
+                  if (x < minX) minX = x; if (x > maxX) maxX = x;
+                  if (y < minY) minY = y; if (y > maxY) maxY = y;
+                }
+              }
+            }
+            if (maxX >= minX && maxY >= minY) {
+              const bw = maxX - minX + 1, bh = maxY - minY + 1;
+              if (bw * bh < tw * th * 0.97) {
+                const pad = Math.round(Math.max(3, 0.05 * Math.max(bw, bh)));
+                x0 = Math.max(0, minX - pad); y0 = Math.max(0, minY - pad);
+                x1 = Math.min(tw, maxX + 1 + pad); y1 = Math.min(th, maxY + 1 + pad);
+              }
+            }
+          } catch (_) {}
+          const sw = x1 - x0, sh = y1 - y0;
+          const k = Math.min((cv.width - 14) / sw, (cv.height - 12) / sh);
+          const dw = Math.max(1, sw * k), dh = Math.max(1, sh * k);
+          clear();
+          ctx.drawImage(tmp, x0, y0, sw, sh, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+          setSignature(cv.toDataURL("image/png"));
+          showMsg("");
+        } catch (err) { showMsg(t("sigFileErr")); }
+      };
+      im.onerror = () => showMsg(t("sigFileErr"));
+      im.src = src;
+    }
+    function fileToSignature(file) {
+      if (!file) return;
+      if (!/^image\//.test(file.type || "")) { showMsg(t("sigFileErr")); return; }
+      const fr = new FileReader();
+      fr.onload = () => imageToSignature(String(fr.result));
+      fr.onerror = () => showMsg(t("sigFileErr"));
+      fr.readAsDataURL(file);
+    }
+    if (fileBtn && fileInput) {
+      fileBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files && fileInput.files[0];
+        fileInput.value = "";
+        if (f) fileToSignature(f);
+      });
+    }
+    if (wrap) {
+      wrap.addEventListener("dragover", (e) => { e.preventDefault(); wrap.classList.add("drag"); });
+      wrap.addEventListener("dragleave", () => wrap.classList.remove("drag"));
+      wrap.addEventListener("drop", (e) => {
+        e.preventDefault(); wrap.classList.remove("drag");
+        const dt = e.dataTransfer;
+        const f = dt && dt.files && dt.files[0];
+        if (f) fileToSignature(f);
+      });
+    }
+    window.addEventListener("paste", (e) => {
+      const cd = e.clipboardData; if (!cd) return;
+      let file = null;
+      if (cd.files && cd.files.length) file = cd.files[0];
+      if (!file && cd.items) {
+        for (let i = 0; i < cd.items.length; i++) {
+          const it = cd.items[i];
+          if (it.kind === "file" && /^image\//.test(it.type || "")) { file = it.getAsFile(); break; }
+        }
+      }
+      if (!file || !/^image\//.test(file.type || "")) return;
+      const tgt = e.target;
+      const inField = tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA");
+      const types = cd.types ? Array.from(cd.types) : [];
+      if (inField && types.indexOf("text/plain") >= 0) return;   /* pegar texto normal en un campo */
+      e.preventDefault();
+      fileToSignature(file);
+    });
+
+    /* --- firma dibujada a mano --- */
     cv.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1126,14 +1240,9 @@
     };
     cv.addEventListener("pointerup", end);
     cv.addEventListener("pointercancel", end);
-    $("#sigClear").addEventListener("click", () => {
-      state.signature = ""; sigLoaded = "";
-      clear(); cv.classList.remove("has");
-      save(); render();
-    });
+    $("#sigClear").addEventListener("click", () => { showMsg(""); setSignature(""); });
     sigLoaded = state.signature || "";
     sigLoad();
-    wrapDot();
   }
 
   /* --------------------------- nombre del archivo ------------------------- */
