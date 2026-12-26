@@ -1458,7 +1458,7 @@ const IEEE80 = (function () {
   /* ============================== estado ================================= */
   const DEFAULTS = {
     project: "", date: isoToday(),
-    designerName: "Carlos Gustavo García Atencia", designerTitle: "Ingeniero Electricista", designerReg: "AT205-41637Y", signature: "",
+    designerName: "Carlos Gustavo García Atencia", designerTitle: "Ingeniero Electricista", designerReg: "AT205-41637", signature: "",
     rho: 400, hasSurface: true, rhoS: 2500, hs: 0.102,
     If: 3180, Sf: 0.6, XR: 3.33, f: 60, tf: 0.5, ts: 0.5, tc: 0.5, Icon: 6814, weight: 70, dfRule30: true,
     Lx: 70, Ly: 70, Nx: 11, Ny: 11, h: 0.5, d: 10,
@@ -1493,6 +1493,8 @@ const IEEE80 = (function () {
       if (!o || typeof o !== "object") return;
       if (o.lang === "en" || o.lang === "es") lang = o.lang;
       if (o.state && typeof o.state === "object") Object.keys(DEFAULTS).forEach(k => { if (o.state[k] !== undefined) state[k] = o.state[k]; });
+      /* migración: matrícula corregida (sin la "Y" final) en estados guardados anteriores */
+      if (String(state.designerReg).trim() === "AT205-41637Y") state.designerReg = DEFAULTS.designerReg;
       if (typeof o.currentPreset === "string" && (o.currentPreset === "custom" || PRESETS[o.currentPreset])) currentPreset = o.currentPreset;
     } catch (e) {}
   }

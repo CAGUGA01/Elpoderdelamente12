@@ -22,7 +22,7 @@ PAR aprobado en 2025).
   El nombre sugerido del archivo es `Informe malla - <proyecto> (<fecha>)`.
 - **Diseñador y firma** (tarjeta «Diseñador» del formulario): nombre *Carlos Gustavo
   García Atencia*, título *Ingeniero Electricista* y matrícula profesional
-  *AT205-41637Y* (valores por defecto; editables). La firma se dibuja en el recuadro
+  *AT205-41637* (valores por defecto; editables). La firma se dibuja en el recuadro
   con el ratón, lápiz o dedo y queda impresa sobre la línea de firma del informe;
   «Borrar firma» la elimina. Si no se firma, el informe muestra la línea en blanco.
 - Idiomas: español / English (selector ES · EN).
